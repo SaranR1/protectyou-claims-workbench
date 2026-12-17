@@ -10,4 +10,9 @@ public interface IClaimService
     Task<bool> UpdateClaimStatusAsync(
     Guid claimId,
     UpdateClaimStatusRequestDto request);
+    Task<ClaimDocumentResponseDto> UploadClaimDocumentAsync(
+    Guid claimId,
+    UploadClaimDocumentRequestDto request);
+    Task<(Stream FileStream, string ContentType, string FileName)?>
+    DownloadClaimDocumentAsync(Guid claimId, Guid documentId);
 }

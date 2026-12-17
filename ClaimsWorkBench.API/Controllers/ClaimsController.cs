@@ -59,5 +59,44 @@ namespace ClaimsWorkBench.API.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
+
+        [HttpPost("{id:guid}/documents")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> UploadDocument(
+    Guid id,
+    [FromForm] UploadClaimDocumentRequestDto request)
+        {
+            try
+            {
+                var result = await _claimService.UploadClaimDocumentAsync(id, request);
+
+                return Ok(result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { message = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        [HttpGet("{id:guid}/documents/{documentId:guid}")]
+        public async Task<IActionResult> DownloadDocument(
+    Guid id,
+    Guid documentId)
+        {
+            var result = await _claimService.DownloadClaimDocumentAsync(
+                id, documentId);
+
+            if (result == null)
+                return NotFound(new { message = "Document not found." });
+
+            return File(
+                result.Value.FileStream,
+                result.Value.ContentType,
+                result.Value.FileName);
+        }
     }
 }

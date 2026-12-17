@@ -38,4 +38,34 @@ export class ClaimsApiService {
       request
     );
   }
+
+  uploadClaimDocument(
+  claimId: string,
+  file: File,
+  documentType: number,
+  adjusterId: string
+): Observable<any> {
+
+  const formData = new FormData();
+
+  formData.append('File', file);
+  formData.append('DocumentType', documentType.toString());
+  formData.append('AdjusterId', adjusterId);
+
+  return this.http.post(
+    `${this.apiUrl}/${claimId}/documents`,
+    formData
+  );
+}
+
+downloadClaimDocument(
+  claimId: string,
+  documentId: string
+): Observable<Blob> {
+
+  return this.http.get(
+    `${this.apiUrl}/${claimId}/documents/${documentId}`,
+    { responseType: 'blob' }
+  );
+}
 }

@@ -370,15 +370,112 @@
 
     @if (activeTab === 'documents') {
 
-      <div class="tab-content">
+      <div class="tab-content documents-section">
 
+        <!-- DOCUMENT UPLOAD -->
         <section class="documents-card">
 
           <div class="documents-header">
             <div>
-              <h2>Claim Documents</h2>
+              <h2>Upload Claim Documents</h2>
               <p>
-                View documents associated with this insurance claim.
+                Attach supporting documents to this insurance claim.
+              </p>
+            </div>
+          </div>
+
+          <div class="upload-form">
+
+            <div class="form-group">
+              <label for="documentType">
+                Document Type
+              </label>
+
+              <select
+                id="documentType"
+                name="documentType"
+                [(ngModel)]="selectedDocumentType">
+
+                <option value="">Select document type</option>
+
+                @for (type of documentTypes; track type.value) {
+                  <option [value]="type.value">
+                    {{ type.label }}
+                  </option>
+                }
+
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="documentFile">
+                Select File
+              </label>
+
+              <input
+                id="documentFile"
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                (change)="onFileSelected($event)" />
+
+              <small>
+                Accepted formats: PDF, JPG and PNG. Maximum size: 10 MB.
+              </small>
+
+              @if (selectedFile) {
+                <div class="selected-file">
+                  <span>▤</span>
+                  <strong>{{ selectedFile.name }}</strong>
+                  <span>
+                    {{ selectedFile.size / 1024 | number:'1.0-0' }} KB
+                  </span>
+                </div>
+              }
+
+            </div>
+
+            <div class="upload-actions">
+              <button
+                type="button"
+                class="primary-button"
+                [disabled]="
+                  isUploadingDocument ||
+                  !selectedFile ||
+                  !selectedDocumentType
+                "
+                (click)="uploadDocument()">
+
+                {{ isUploadingDocument ? 'Uploading...' : 'Upload Document' }}
+
+              </button>
+            </div>
+
+          </div>
+
+          @if (documentUploadError) {
+            <div class="feedback-message error">
+              <strong>Upload failed</strong>
+              <p>{{ documentUploadError }}</p>
+            </div>
+          }
+
+          @if (documentUploadSuccess) {
+            <div class="feedback-message success">
+              <strong>Upload successful</strong>
+              <p>{{ documentUploadSuccess }}</p>
+            </div>
+          }
+
+        </section>
+
+        <!-- ATTACHED DOCUMENTS -->
+        <section class="documents-card">
+
+          <div class="documents-header">
+            <div>
+              <h2>Attached Documents</h2>
+              <p>
+                View and download documents associated with this claim.
               </p>
             </div>
 
@@ -399,6 +496,7 @@
                     <th>Document Type</th>
                     <th>Content Type</th>
                     <th>File Size</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
 
@@ -407,6 +505,7 @@
                   @for (document of claim.documents; track document.id) {
 
                     <tr>
+
                       <td class="document-name">
                         <span class="document-icon">▤</span>
                         {{ document.fileName }}
@@ -419,6 +518,19 @@
                       <td>
                         {{ document.fileSize / 1024 | number:'1.0-0' }} KB
                       </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          class="secondary-button"
+                          (click)="downloadDocument(
+                            document.id,
+                            document.fileName
+                          )">
+                          Download
+                        </button>
+                      </td>
+
                     </tr>
 
                   }
@@ -560,7 +672,11 @@
             <button
               type="button"
               class="update-status-button"
-              [disabled]="!selectedStatus || isUpdatingStatus || availableStatuses.length === 0"
+              [disabled]="
+                !selectedStatus ||
+                isUpdatingStatus ||
+                availableStatuses.length === 0
+              "
               (click)="updateStatus()">
 
               {{ isUpdatingStatus ? 'Updating...' : 'Update Status' }}

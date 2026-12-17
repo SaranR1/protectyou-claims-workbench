@@ -40,6 +40,12 @@ export class ClaimDetails implements OnInit {
   isUpdatingStatus = false;
   isStatusDrawerOpen = false;
 
+  selectedFile: File | null = null;
+  selectedDocumentType = '';
+  isUploadingDocument = false;
+  documentUploadError = '';
+  documentUploadSuccess = '';
+
   errorMessage = '';
   successMessage = '';
 
@@ -60,6 +66,16 @@ export class ClaimDetails implements OnInit {
     Settled: 7,
     Closed: 8
   };
+
+  documentTypes = [
+  { label: 'Claim Form', value: 1 },
+  { label: 'Identity Proof', value: 2 },
+  { label: 'Policy Document', value: 3 },
+  { label: 'Damage Photograph', value: 4 },
+  { label: 'Repair Estimate', value: 5 },
+  { label: 'Invoice', value: 6 },
+  { label: 'Other', value: 7 }
+];
 
   // =================================
   // ALLOWED STATUS TRANSITIONS
@@ -332,5 +348,109 @@ export class ClaimDetails implements OnInit {
     );
 
   }
+
+  onFileSelected(event: Event): void {
+  const input = event.target as HTMLInputElement;
+
+  this.documentUploadError = '';
+  this.documentUploadSuccess = '';
+
+  if (!input.files?.length) {
+    this.selectedFile = null;
+    return;
+  }
+
+  const file = input.files[0];
+  const allowedTypes = [
+    'application/pdf',
+    'image/jpeg',
+    'image/png'
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    this.documentUploadError =
+      'Only PDF, JPG and PNG files are allowed.';
+    this.selectedFile = null;
+    input.value = '';
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    this.documentUploadError =
+      'File size cannot exceed 10 MB.';
+    this.selectedFile = null;
+    input.value = '';
+    return;
+  }
+
+  this.selectedFile = file;
+}
+
+uploadDocument(): void {
+  if (!this.claim || !this.selectedFile ||
+      !this.selectedDocumentType) {
+    this.documentUploadError =
+      'Please select a file and document type.';
+    return;
+  }
+
+  const adjusterId = this.claim.adjuster?.id;
+
+  if (!adjusterId) {
+    this.documentUploadError =
+      'No adjuster is assigned to this claim.';
+    return;
+  }
+
+  this.isUploadingDocument = true;
+  this.documentUploadError = '';
+  this.documentUploadSuccess = '';
+
+  this.claimsApi.uploadClaimDocument(
+    this.claim.id,
+    this.selectedFile,
+    Number(this.selectedDocumentType),
+    adjusterId
+  ).subscribe({
+    next: () => {
+      this.isUploadingDocument = false;
+      this.documentUploadSuccess =
+        'Document uploaded successfully.';
+
+      this.selectedFile = null;
+      this.selectedDocumentType = '';
+
+      this.loadClaim(this.claim!.id);
+    },
+    error: (error) => {
+      this.isUploadingDocument = false;
+      this.documentUploadError =
+        error.error?.message || 'Document upload failed.';
+    }
+  });
+}
+
+downloadDocument(documentId: string, fileName: string): void {
+  if (!this.claim) return;
+
+  this.claimsApi.downloadClaimDocument(
+    this.claim.id,
+    documentId
+  ).subscribe({
+    next: (blob) => {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = fileName;
+      link.click();
+
+      window.URL.revokeObjectURL(url);
+    },
+    error: () => {
+      this.errorMessage = 'Unable to download document.';
+    }
+  });
+}
 
 }

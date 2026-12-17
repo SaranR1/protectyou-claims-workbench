@@ -67,5 +67,6 @@ export interface Claim {
   };
 
   events: ClaimEvent[];
+
   documents: ClaimDocument[];
 }

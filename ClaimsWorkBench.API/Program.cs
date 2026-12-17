@@ -4,6 +4,7 @@ using ClaimsWorkBench.App.Interfaces.Services;
 using ClaimsWorkBench.App.Repositories;
 using ClaimsWorkBench.App.Services;
 using ClaimsWorkBench.Infrastructure.Data;
+using ClaimsWorkBench.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +35,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IClaimRepository, ClaimRepository>();
 builder.Services.AddScoped<IClaimService, ClaimService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 
 var app = builder.Build();
 app.UseCors("AngularClient");

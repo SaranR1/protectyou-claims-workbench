@@ -60,5 +60,21 @@ namespace ClaimsWorkBench.App.Repositories
         {
             await _context.SaveChangesAsync();
         }
+
+        public void AddClaimDocument(ClaimDocument document)
+        {
+            _context.ClaimDocuments.Add(document);
+        }
+
+        public async Task<ClaimDocument?> GetClaimDocumentAsync(
+    Guid claimId,
+    Guid documentId)
+        {
+            return await _context.ClaimDocuments
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d =>
+                    d.ClaimId == claimId &&
+                    d.Id == documentId);
+        }
     }
 }
