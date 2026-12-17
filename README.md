@@ -155,4 +155,150 @@ cd protectyou-claims-workbench
 
 The backend uses SQL Server.
 
-Update the
+Update the connection string in:
+
+ClaimsWorkBench.API/appsettings.json
+
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=ClaimsWorkbenchDb;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+
+Adjust the server name and authentication settings according to your local SQL Server installation.
+
+6.3 Apply Database Migrations
+
+From the repository root, run:
+
+dotnet tool install --global dotnet-ef
+
+If the Entity Framework CLI is already installed, this step can be skipped.
+
+Apply the existing migrations:
+
+dotnet ef database update --project ClaimsWorkBench.Infrastructure --startup-project ClaimsWorkBench.API
+
+The application also seeds sample claims when running in the Development environment and the claims table is empty.
+
+6.4 Run the Backend
+
+Open ClaimsWorkBench.API.slnx in Visual Studio.
+
+Set ClaimsWorkBench.API as the startup project and run using the IIS Express profile.
+
+The current Angular environment configuration expects the API at:
+
+https://localhost:44382/api
+
+Swagger UI is available at:
+
+https://localhost:44382/swagger
+
+If you run the API using a different launch profile or port, update the Angular API URL in:
+
+claims-workbench-ui/src/environments/environment.ts
+
+6.5 Run the Frontend
+
+Open a terminal and navigate to the Angular application:
+
+cd claims-workbench-ui
+
+Install dependencies:
+
+npm install
+
+Start the development server:
+
+npm start
+
+The Angular application is available at:
+
+http://localhost:4200
+
+Ensure the backend is running before using the application.
+
+7. API Endpoints
+
+The backend exposes the following claims APIs.
+
+Method
+
+Endpoint
+
+Description
+
+GET
+
+/api/Claims
+
+Retrieve claims
+
+GET
+
+/api/Claims/{id}
+
+Retrieve claim details
+
+PATCH
+
+/api/Claims/{id}/status
+
+Update claim status
+
+POST
+
+/api/Claims/{id}/documents
+
+Upload a claim document
+
+GET
+
+/api/Claims/{id}/documents/{documentId}
+
+Download a claim document
+
+All endpoints are exposed through the Claims controller.
+
+8. Key Design Decisions
+
+Layered Architecture
+
+The solution separates domain entities, application workflows, infrastructure implementations, and API responsibilities.
+
+This separation improves maintainability and makes individual components easier to test and evolve.
+
+Entity Framework Core
+
+Entity Framework Core with SQL Server was selected for relational persistence.
+
+The domain relationships and database constraints are configured through entity configurations, while migrations provide a repeatable approach to database schema management.
+
+DTO-Based API Contracts
+
+The API uses request and response DTOs rather than exposing persistence entities directly.
+
+This keeps the frontend contract independent of the internal database model and allows the API response structure to evolve separately.
+
+Claim Status Validation
+
+Claim status transitions are validated through a dedicated validator.
+
+This prevents arbitrary status changes and keeps the claim lifecycle rules in one place.
+
+Claim Activity History
+
+Status changes and document uploads create claim events. This provides a basic audit trail of important claim operations.
+
+Local Document Storage
+
+Document binaries are stored in the local application storage, while document metadata is maintained in SQL Server.
+
+This keeps file content separate from relational data and allows the storage implementation to be replaced with cloud or object storage in the future.
+
+Angular Frontend
+
+Angular was selected to build a structured, component-based interface.
+
+Its routing, dependency injection, HTTP client, and RxJS capabilities support a maintainable frontend for claims workflows.
