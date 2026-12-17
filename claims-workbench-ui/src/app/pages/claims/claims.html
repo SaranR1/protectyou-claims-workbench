@@ -1,0 +1,106 @@
+
+<div class="claims-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Claims Management</h1>
+      <p>View, search and manage insurance claims.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadClaims()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="filter-panel">
+
+    <input
+      type="text"
+      placeholder="Search claim number, claimant or policy..."
+      [(ngModel)]="searchTerm"
+    />
+
+    <select [(ngModel)]="selectedStatus">
+      <option value="All">All statuses</option>
+      <option value="Submitted">Submitted</option>
+      <option value="UnderReview">Under Review</option>
+      <option value="PendingDocuments">Pending Documents</option>
+      <option value="AssessmentInProgress">Assessment</option>
+      <option value="Approved">Approved</option>
+      <option value="Rejected">Rejected</option>
+      <option value="Settled">Settled</option>
+      <option value="Closed">Closed</option>
+    </select>
+
+    <select [(ngModel)]="selectedType">
+      <option value="All">All claim types</option>
+      <option value="Motor">Motor</option>
+      <option value="Property">Property</option>
+    </select>
+
+  </div>
+
+  @if (isLoading) {
+    <div class="empty-state">Loading claims...</div>
+  } @else if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+      <button (click)="loadClaims()">Retry</button>
+    </div>
+  } @else {
+
+    <div class="results-info">
+      Showing {{ filteredClaims.length }} of {{ claims.length }} claims
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Claim Number</th>
+            <th>Claimant</th>
+            <th>Type</th>
+            <th>Policy Number</th>
+            <th>Reported Date</th>
+            <th>Status</th>
+            <th>Outstanding Liability</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (claim of filteredClaims; track claim.id) {
+            <tr>
+              <td class="claim-number">{{ claim.claimNumber }}</td>
+              <td>
+                <strong>{{ claim.claimant.fullName }}</strong>
+                <small>{{ claim.claimant.email }}</small>
+              </td>
+              <td>{{ claim.claimType }}</td>
+              <td>{{ claim.policy.policyNumber }}</td>
+              <td>{{ claim.reportedDate | date:'dd MMM yyyy' }}</td>
+              <td>
+                <span class="status-badge"
+                      [class.review]="claim.status === 'UnderReview'"
+                      [class.pending]="claim.status === 'PendingDocuments'"
+                      [class.approved]="claim.status === 'Approved'">
+                  {{ getStatusLabel(claim.status) }}
+                </span>
+              </td>
+              <td class="amount">
+                {{ claim.outstandingLiability |
+                  currency:claim.currencyCode:'symbol':'1.0-0' }}
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-state">
+                No matching claims found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

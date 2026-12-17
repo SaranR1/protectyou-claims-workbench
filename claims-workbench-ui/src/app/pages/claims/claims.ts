@@ -1,0 +1,74 @@
+
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+import { ClaimsApiService } from '../../core/services/claims-api';
+import { Claim } from '../../core/models/claim.model';
+
+@Component({
+  selector: 'app-claims',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './claims.html',
+  styleUrl: './claims.scss'
+})
+export class Claims implements OnInit {
+
+  private readonly claimsApi = inject(ClaimsApiService);
+
+  claims: Claim[] = [];
+  searchTerm = '';
+  selectedStatus = 'All';
+  selectedType = 'All';
+
+  isLoading = true;
+  errorMessage = '';
+
+  ngOnInit(): void {
+    this.loadClaims();
+  }
+
+loadClaims(): void {
+  this.isLoading = true;
+  this.errorMessage = '';
+
+  this.claimsApi.getClaims().subscribe({
+    next: (data) => {
+      this.claims = [...data];
+      this.isLoading = false;
+    },
+    error: (error) => {
+      console.error('Claims API error:', error);
+      this.errorMessage = 'Unable to load claims.';
+      this.isLoading = false;
+    }
+  });
+}
+
+  get filteredClaims(): Claim[] {
+    const search = this.searchTerm.trim().toLowerCase();
+
+    return this.claims.filter(claim => {
+      const matchesSearch =
+        !search ||
+        claim.claimNumber.toLowerCase().includes(search) ||
+        claim.claimant.fullName.toLowerCase().includes(search) ||
+        claim.policy.policyNumber.toLowerCase().includes(search);
+
+      const matchesStatus =
+        this.selectedStatus === 'All' ||
+        claim.status === this.selectedStatus;
+
+      const matchesType =
+        this.selectedType === 'All' ||
+        claim.claimType === this.selectedType;
+
+      return matchesSearch && matchesStatus && matchesType;
+    });
+  }
+
+  getStatusLabel(status: string): string {
+    return status.replace(/([a-z])([A-Z])/g, '$1 $2');
+  }
+}

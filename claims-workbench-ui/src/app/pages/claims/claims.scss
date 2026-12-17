@@ -1,0 +1,144 @@
+
+.claims-page {
+  color: #202b3c;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+
+  h1 {
+    font-size: 25px;
+    margin: 0;
+  }
+
+  p {
+    color: #8290a2;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+}
+
+.refresh-button {
+  background: white;
+  border: 1px solid #dce2e9;
+  border-radius: 6px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.filter-panel {
+  background: white;
+  border: 1px solid #e8edf2;
+  border-radius: 9px;
+  padding: 18px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  input {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  input, select {
+    padding: 11px;
+    border: 1px solid #dce2e9;
+    border-radius: 6px;
+    font-size: 12px;
+    background: white;
+  }
+}
+
+.results-info {
+  color: #8290a2;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.table-container {
+  background: white;
+  border: 1px solid #e8edf2;
+  border-radius: 9px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th, td {
+    padding: 15px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  th {
+    color: #78869a;
+    background: #f9fafc;
+  }
+
+  td small {
+    display: block;
+    margin-top: 5px;
+    color: #8290a2;
+  }
+
+  tbody tr:hover {
+    background: #fafcff;
+  }
+}
+
+.claim-number {
+  color: #0785ae;
+  font-weight: 600;
+}
+
+.amount {
+  font-weight: 600;
+}
+
+.status-badge {
+  background: #edf2f7;
+  color: #526174;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+
+  &.review {
+    background: #fff4df;
+    color: #a66b00;
+  }
+
+  &.pending {
+    background: #fcecec;
+    color: #b33d3d;
+  }
+
+  &.approved {
+    background: #e5f6ed;
+    color: #23834d;
+  }
+}
+
+.empty-state {
+  padding: 30px;
+  text-align: center;
+  color: #8290a2;
+}
+
+.error-message {
+  padding: 20px;
+  background: #fff0f0;
+  color: #b33d3d;
+}
+
+@media (max-width: 750px) {
+  .filter-panel {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,158 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fa;
+  color: #202b3c;
+  font-family: Arial, sans-serif;
+}
+
+.sidebar {
+  width: 245px;
+  background: #17263c;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 35px;
+
+  h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+
+  span {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #9aabc1;
+  }
+}
+
+.brand-icon {
+  background: #08a6d6;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.nav-label {
+  display: block;
+  color: #8293aa;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  margin: 0 12px 14px;
+}
+
+.nav-section a {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 13px 14px;
+  margin-bottom: 6px;
+  border-radius: 7px;
+  color: #c2cede;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.nav-section a.active {
+  background: #087fae;
+  color: white;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  border-top: 1px solid #344359;
+  padding: 20px 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  strong, small {
+    display: block;
+  }
+
+  strong {
+    font-size: 12px;
+  }
+
+  small {
+    color: #9aabc1;
+    font-size: 11px;
+    margin-top: 4px;
+  }
+}
+
+.user-avatar, .profile-avatar {
+  background: #d9eafa;
+  color: #175a83;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 68px;
+  background: white;
+  border-bottom: 1px solid #e6eaf0;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.breadcrumb {
+  color: #8290a2;
+  font-size: 13px;
+  margin-right: 8px;
+}
+
+.topbar strong {
+  font-size: 13px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.environment {
+  color: #087fae;
+  background: #e7f6fc;
+  padding: 6px 9px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.page-content {
+  padding: 30px;
+}

@@ -1,0 +1,56 @@
+
+<div class="app-container">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">P</div>
+      <div>
+        <h2>ProtectYou</h2>
+        <span>INSURANCE</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-label">WORKSPACE</span>
+
+      <a routerLink="/dashboard" routerLinkActive="active">
+        <span>▦</span>
+        Dashboard
+      </a>
+
+      <a routerLink="/claims" routerLinkActive="active">
+        <span>▤</span>
+        Claims
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">RA</div>
+      <div>
+        <strong>Rahul Anderson</strong>
+        <small>Claims Adjuster</small>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <span class="breadcrumb">Workspace /</span>
+        <strong>Claims Management</strong>
+      </div>
+
+      <div class="topbar-right">
+        <span class="environment">DEVELOPMENT</span>
+        <div class="profile-avatar">RA</div>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet />
+    </section>
+
+  </main>
+
+</div>

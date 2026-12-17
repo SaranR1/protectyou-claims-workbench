@@ -1,0 +1,224 @@
+
+<div class="dashboard">
+
+  <!-- Page Header -->
+  <div class="page-heading">
+    <div>
+      <h1>Claims Overview</h1>
+      <p>Monitor your claims portfolio and adjuster workload.</p>
+    </div>
+
+    <button class="refresh-button" (click)="loadClaims()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading) {
+
+    <div class="message">
+      <div class="loader"></div>
+      <p>Loading claims dashboard...</p>
+    </div>
+
+  }
+
+  <!-- Error State -->
+  @else if (errorMessage) {
+
+    <div class="error-message">
+      <strong>Unable to load dashboard</strong>
+      <p>{{ errorMessage }}</p>
+      <button (click)="loadClaims()">Try Again</button>
+    </div>
+
+  }
+
+  <!-- Dashboard Content -->
+  @else {
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <div class="card-top">
+          <span class="card-label">Total Claims</span>
+          <span class="card-icon blue">▤</span>
+        </div>
+
+        <h2>{{ totalClaims }}</h2>
+        <span class="card-description">
+          Total claims in the system
+        </span>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-top">
+          <span class="card-label">Under Review</span>
+          <span class="card-icon orange">◷</span>
+        </div>
+
+        <h2>{{ underReview }}</h2>
+        <span class="card-description">
+          Claims awaiting assessment
+        </span>
+      </div>
+
+      <div class="summary-card">
+        <div class="card-top">
+          <span class="card-label">Pending Documents</span>
+          <span class="card-icon red">▧</span>
+        </div>
+
+        <h2>{{ pendingDocuments }}</h2>
+        <span class="card-description">
+          Require additional documents
+        </span>
+      </div>
+
+      <div class="summary-card liability-card">
+        <div class="card-top">
+          <span class="card-label">Outstanding Liability</span>
+          <span class="card-icon green">₹</span>
+        </div>
+
+        <h2>
+          {{ outstandingLiability | currency:'INR':'symbol':'1.0-0' }}
+        </h2>
+
+        <span class="card-description">
+          Estimated reserve less payments
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Recent Claims -->
+    <div class="section-heading">
+      <div>
+        <h2>Recent Claims</h2>
+        <p>Your latest reported claims</p>
+      </div>
+
+      <a routerLink="/claims" class="view-all">
+        View all claims →
+      </a>
+    </div>
+
+    @if (recentClaims.length === 0) {
+
+      <div class="empty-state">
+        <h3>No claims available</h3>
+        <p>There are currently no claims to display.</p>
+      </div>
+
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Claim Number</th>
+              <th>Claimant</th>
+              <th>Type</th>
+              <th>Policy Number</th>
+              <th>Reported Date</th>
+              <th>Status</th>
+              <th>Outstanding Liability</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (claim of recentClaims; track claim.id) {
+
+              <tr>
+
+                <td class="claim-number">
+                  {{ claim.claimNumber }}
+                </td>
+
+                <td>
+                  <strong>{{ claim.claimant.fullName }}</strong>
+                  <small>{{ claim.claimant.email }}</small>
+                </td>
+
+                <td>
+                  {{ claim.claimType }}
+                </td>
+
+                <td>
+                  {{ claim.policy.policyNumber }}
+                </td>
+
+                <td>
+                  {{ claim.reportedDate | date:'dd MMM yyyy' }}
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.submitted]="claim.status === 'Submitted'"
+                    [class.review]="claim.status === 'UnderReview'"
+                    [class.pending]="claim.status === 'PendingDocuments'"
+                    [class.assessment]="claim.status === 'AssessmentInProgress'"
+                    [class.approved]="claim.status === 'Approved'"
+                    [class.rejected]="claim.status === 'Rejected'"
+                    [class.settled]="claim.status === 'Settled'"
+                    [class.closed]="claim.status === 'Closed'">
+
+                    {{ getStatusLabel(claim.status) }}
+
+                  </span>
+                </td>
+
+                <td class="amount">
+                  {{ claim.outstandingLiability |
+                    currency:claim.currencyCode:'symbol':'1.0-0' }}
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+    <!-- Portfolio Summary -->
+    <div class="portfolio-summary">
+
+      <div>
+        <h3>Portfolio Snapshot</h3>
+        <p>Current claim distribution by type</p>
+      </div>
+
+      <div class="portfolio-stats">
+
+        <div>
+          <span class="portfolio-label">Motor Claims</span>
+          <strong>
+            {{ claims.filter(c => c.claimType === 'Motor').length }}
+          </strong>
+        </div>
+
+        <div>
+          <span class="portfolio-label">Property Claims</span>
+          <strong>
+            {{ claims.filter(c => c.claimType === 'Property').length }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>
