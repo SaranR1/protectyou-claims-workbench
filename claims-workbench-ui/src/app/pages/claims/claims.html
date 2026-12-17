@@ -1,17 +1,22 @@
 
 <div class="claims-page">
 
+  <!-- Page Header -->
   <div class="page-heading">
     <div>
       <h1>Claims Management</h1>
       <p>View, search and manage insurance claims.</p>
     </div>
 
-    <button class="refresh-button" (click)="loadClaims()">
+    <button
+      class="refresh-button"
+      type="button"
+      (click)="loadClaims()">
       ↻ Refresh
     </button>
   </div>
 
+  <!-- Search and Filters -->
   <div class="filter-panel">
 
     <input
@@ -40,21 +45,40 @@
 
   </div>
 
+  <!-- Loading State -->
   @if (isLoading) {
-    <div class="empty-state">Loading claims...</div>
-  } @else if (errorMessage) {
-    <div class="error-message">
-      {{ errorMessage }}
-      <button (click)="loadClaims()">Retry</button>
+
+    <div class="state-message">
+      Loading claims...
     </div>
-  } @else {
+
+  }
+
+  <!-- Error State -->
+  @else if (errorMessage) {
+
+    <div class="error-message">
+      <strong>Unable to load claims</strong>
+      <p>{{ errorMessage }}</p>
+
+      <button type="button" (click)="loadClaims()">
+        Try Again
+      </button>
+    </div>
+
+  }
+
+  <!-- Claims Table -->
+  @else {
 
     <div class="results-info">
       Showing {{ filteredClaims.length }} of {{ claims.length }} claims
     </div>
 
     <div class="table-container">
+
       <table>
+
         <thead>
           <tr>
             <th>Claim Number</th>
@@ -68,41 +92,72 @@
         </thead>
 
         <tbody>
+
           @for (claim of filteredClaims; track claim.id) {
-            <tr
-              [routerLink]="['/claims', claim.id]"
-              class="clickable-row">
-              <td class="claim-number">{{ claim.claimNumber }}</td>
-              <td>
-                <strong>{{ claim.claimant.fullName }}</strong>
-                <small>{{ claim.claimant.email }}</small>
+
+            <tr>
+
+              <td class="claim-number">
+                <a [routerLink]="['/claims', claim.id]">
+                  {{ claim.claimNumber }}
+                </a>
               </td>
-              <td>{{ claim.claimType }}</td>
-              <td>{{ claim.policy.policyNumber }}</td>
-              <td>{{ claim.reportedDate | date:'dd MMM yyyy' }}</td>
+
               <td>
-                <span class="status-badge"
-                      [class.review]="claim.status === 'UnderReview'"
-                      [class.pending]="claim.status === 'PendingDocuments'"
-                      [class.approved]="claim.status === 'Approved'">
+                <div class="claimant-info">
+                  <strong>{{ claim.claimant.fullName }}</strong>
+                  <small>{{ claim.claimant.email }}</small>
+                </div>
+              </td>
+
+              <td>{{ claim.claimType }}</td>
+
+              <td>{{ claim.policy.policyNumber }}</td>
+
+              <td>
+                {{ claim.reportedDate | date:'dd MMM yyyy' }}
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class.submitted]="claim.status === 'Submitted'"
+                  [class.review]="claim.status === 'UnderReview'"
+                  [class.pending]="claim.status === 'PendingDocuments'"
+                  [class.assessment]="claim.status === 'AssessmentInProgress'"
+                  [class.approved]="claim.status === 'Approved'"
+                  [class.rejected]="claim.status === 'Rejected'"
+                  [class.settled]="claim.status === 'Settled'"
+                  [class.closed]="claim.status === 'Closed'">
+
                   {{ getStatusLabel(claim.status) }}
+
                 </span>
               </td>
+
               <td class="amount">
                 {{ claim.outstandingLiability |
                   currency:claim.currencyCode:'symbol':'1.0-0' }}
               </td>
+
             </tr>
+
           } @empty {
+
             <tr>
               <td colspan="7" class="empty-state">
                 No matching claims found.
               </td>
             </tr>
+
           }
+
         </tbody>
+
       </table>
+
     </div>
+
   }
 
 </div>

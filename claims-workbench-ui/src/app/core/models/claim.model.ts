@@ -1,4 +1,27 @@
 
+export interface ClaimEvent {
+  id: string;
+  eventType: string;
+  previousStatus?: string | null;
+  newStatus?: string | null;
+  description: string;
+  createdAtUtc: string;
+  adjuster?: {
+    id: string;
+    fullName: string;
+  } | null;
+}
+
+export interface ClaimDocument {
+  id: string;
+  fileName: string;
+  contentType: string;
+  fileSize: number;
+  documentType: string;
+  createdAtUtc?: string;
+  uploadedBy?: string | null;
+}
+
 export interface Claim {
   id: string;
   claimNumber: string;
@@ -42,4 +65,7 @@ export interface Claim {
     name: string;
     contactPerson?: string;
   };
+
+  events: ClaimEvent[];
+  documents: ClaimDocument[];
 }

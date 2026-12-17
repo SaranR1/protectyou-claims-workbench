@@ -44,11 +44,16 @@ namespace ClaimsWorkBench.App.Repositories
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
 
-        public async Task<Claim?> GetByIdForUpdateAsync(Guid id)
+        public async Task<Claim?> GetByIdForUpdateAsync(Guid claimId)
         {
             return await _context.Claims
                 .Include(c => c.Events)
-                .FirstOrDefaultAsync(c => c.Id == id);
+                .FirstOrDefaultAsync(c => c.Id == claimId);
+        }
+
+        public void AddClaimEvent(ClaimEvent claimEvent)
+        {
+            _context.ClaimEvents.Add(claimEvent);
         }
 
         public async Task SaveChangesAsync()

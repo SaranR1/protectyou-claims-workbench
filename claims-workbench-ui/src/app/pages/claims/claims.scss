@@ -1,153 +1,298 @@
 
-.claims-page {
-  color: #202b3c;
+:host {
+  display: block;
+  width: 100%;
 }
+
+.claims-page {
+  padding: 28px 30px;
+  max-width: 1600px;
+  margin: 0 auto;
+  color: #172b45;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Page Header */
 
 .page-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 25px;
+  gap: 20px;
 
   h1 {
-    font-size: 25px;
-    margin: 0;
+    font-size: 27px;
+    font-weight: 700;
+    margin: 0 0 7px;
+    color: #172b45;
   }
 
   p {
-    color: #8290a2;
-    font-size: 13px;
-    margin-top: 8px;
+    margin: 0;
+    font-size: 14px;
+    color: #718096;
   }
 }
+
+/* Refresh Button */
 
 .refresh-button {
-  background: white;
-  border: 1px solid #dce2e9;
+  background: #ffffff;
+  border: 1px solid #dce4ed;
   border-radius: 6px;
   padding: 10px 16px;
+  color: #26384d;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+
+  &:hover {
+    background: #f0f7fc;
+    border-color: #0787b8;
+  }
 }
+
+/* Search and Filters */
 
 .filter-panel {
-  background: white;
-  border: 1px solid #e8edf2;
-  border-radius: 9px;
+  display: grid;
+  grid-template-columns: minmax(250px, 2fr) minmax(170px, 1fr) minmax(150px, 1fr);
+  gap: 14px;
+  background: #ffffff;
   padding: 18px;
-  display: flex;
-  gap: 12px;
-  margin-bottom: 18px;
+  border: 1px solid #e3eaf1;
+  border-radius: 9px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 5px rgba(20, 45, 75, 0.03);
 
-  input {
-    flex: 1;
-    min-width: 180px;
+  input,
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #dce4ed;
+    border-radius: 6px;
+    padding: 11px 13px;
+    background: #ffffff;
+    color: #26384d;
+    font-size: 13px;
+    outline: none;
+
+    &:focus {
+      border-color: #0787b8;
+      box-shadow: 0 0 0 3px rgba(7, 135, 184, 0.1);
+    }
   }
 
-  input, select {
-    padding: 11px;
-    border: 1px solid #dce2e9;
-    border-radius: 6px;
-    font-size: 12px;
-    background: white;
+  input::placeholder {
+    color: #9aa6b5;
   }
 }
+
+/* Results Information */
 
 .results-info {
-  color: #8290a2;
-  font-size: 12px;
-  margin-bottom: 12px;
+  font-size: 13px;
+  color: #718096;
+  margin-bottom: 13px;
 }
 
+/* Table */
+
 .table-container {
-  background: white;
-  border: 1px solid #e8edf2;
+  background: #ffffff;
+  border: 1px solid #e3eaf1;
   border-radius: 9px;
   overflow-x: auto;
+  box-shadow: 0 2px 5px rgba(20, 45, 75, 0.03);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
+  min-width: 900px;
 
-  th, td {
-    padding: 15px;
-    border-bottom: 1px solid #edf0f4;
+  th {
+    background: #f8fafc;
+    color: #718096;
     font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    padding: 16px 15px;
+    border-bottom: 1px solid #e7edf3;
     white-space: nowrap;
   }
 
-  th {
-    color: #78869a;
-    background: #f9fafc;
+  td {
+    padding: 16px 15px;
+    font-size: 13px;
+    color: #34465c;
+    border-bottom: 1px solid #edf1f5;
+    white-space: nowrap;
   }
 
-  td small {
-    display: block;
-    margin-top: 5px;
-    color: #8290a2;
-  }
+  tbody tr {
+    transition: background 0.15s ease;
 
-  tbody tr:hover {
-    background: #fafcff;
+    &:hover {
+      background: #f8fbfd;
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
   }
 }
 
-.claim-number {
-  color: #0785ae;
-  font-weight: 600;
+/* Claim Number Link */
+
+.claim-number a {
+  color: #0787b8;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    color: #066b94;
+    text-decoration: underline;
+  }
 }
 
-.amount {
-  font-weight: 600;
+/* Claimant */
+
+.claimant-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  strong {
+    color: #26384d;
+    font-size: 13px;
+  }
+
+  small {
+    color: #8795a6;
+    font-size: 11px;
+  }
 }
+
+/* Status Badges */
 
 .status-badge {
-  background: #edf2f7;
-  color: #526174;
-  padding: 5px 9px;
+  display: inline-block;
+  padding: 6px 11px;
   border-radius: 20px;
   font-size: 11px;
-
-  &.review {
-    background: #fff4df;
-    color: #a66b00;
-  }
-
-  &.pending {
-    background: #fcecec;
-    color: #b33d3d;
-  }
-
-  &.approved {
-    background: #e5f6ed;
-    color: #23834d;
-  }
+  font-weight: 600;
+  white-space: nowrap;
 }
 
+.status-badge.submitted {
+  background: #edf2f7;
+  color: #4a5568;
+}
+
+.status-badge.review {
+  background: #fff3dc;
+  color: #a76300;
+}
+
+.status-badge.pending {
+  background: #fff0f0;
+  color: #c53030;
+}
+
+.status-badge.assessment {
+  background: #eaf3ff;
+  color: #2864a5;
+}
+
+.status-badge.approved {
+  background: #eaf7ef;
+  color: #247344;
+}
+
+.status-badge.rejected {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.status-badge.settled {
+  background: #e5f7f5;
+  color: #087e75;
+}
+
+.status-badge.closed {
+  background: #edf0f4;
+  color: #5b6573;
+}
+
+/* Financial Amount */
+
+.amount {
+  font-weight: 700;
+  color: #172b45;
+}
+
+/* Loading and Empty States */
+
+.state-message,
 .empty-state {
-  padding: 30px;
+  padding: 35px;
   text-align: center;
-  color: #8290a2;
+  color: #718096;
+  font-size: 13px;
 }
 
 .error-message {
-  padding: 20px;
   background: #fff0f0;
-  color: #b33d3d;
-}
+  border: 1px solid #f5cccc;
+  border-radius: 8px;
+  padding: 20px;
+  color: #b42318;
+  font-size: 13px;
 
-@media (max-width: 750px) {
-  .filter-panel {
-    flex-direction: column;
+  p {
+    margin: 8px 0 15px;
+  }
+
+  button {
+    background: #b42318;
+    border: none;
+    border-radius: 5px;
+    padding: 9px 15px;
+    color: #ffffff;
+    cursor: pointer;
   }
 }
 
-.clickable-row {
-  cursor: pointer;
-  transition: background-color 0.2s ease;
+/* Responsive */
 
-  &:hover {
-    background-color: #f0f7fc;
+@media (max-width: 900px) {
+  .filter-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-panel input {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .claims-page {
+    padding: 20px 15px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .filter-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-panel input {
+    grid-column: auto;
   }
 }

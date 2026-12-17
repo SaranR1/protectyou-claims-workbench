@@ -185,16 +185,18 @@ namespace ClaimsWorkBench.App.Services
             claim.Status = request.NewStatus;
             claim.UpdatedAtUtc = DateTimeOffset.UtcNow;
 
-            claim.Events.Add(new ClaimEvent
+            var claimEvent = new ClaimEvent
             {
                 ClaimId = claim.Id,
                 EventType = ClaimEventType.StatusChanged,
                 PreviousStatus = previousStatus,
                 NewStatus = request.NewStatus,
                 Description = request.Comments ??
-                    $"Claim status changed from {previousStatus} to {request.NewStatus}.",
+                 $"Claim status changed from {previousStatus} to {request.NewStatus}.",
                 AdjusterId = request.AdjusterId
-            });
+            };
+
+            _claimRepository.AddClaimEvent(claimEvent);
 
             await _claimRepository.SaveChangesAsync();
 

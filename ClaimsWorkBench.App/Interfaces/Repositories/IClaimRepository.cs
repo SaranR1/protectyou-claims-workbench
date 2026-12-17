@@ -11,6 +11,7 @@ namespace ClaimsWorkBench.App.Interfaces.Repositories
         Task<Claim?> GetByIdAsync(Guid id);
         Task<Claim?> GetByIdForUpdateAsync(Guid id);
         Task SaveChangesAsync();
+        void AddClaimEvent(ClaimEvent claimEvent);
 
     }
 }

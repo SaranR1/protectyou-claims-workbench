@@ -7,7 +7,7 @@
     </div>
   }
 
-  @else if (errorMessage) {
+  @else if (errorMessage && !claim) {
     <div class="state-message error">
       {{ errorMessage }}
     </div>
@@ -19,7 +19,7 @@
 
   @else if (claim) {
 
-    <!-- Page Header -->
+    <!-- PAGE HEADER -->
     <div class="page-header">
       <div>
         <a routerLink="/claims" class="back-link">
@@ -30,12 +30,30 @@
         <p>Claim details and assessment overview</p>
       </div>
 
-      <span class="status-badge">
-        {{ claim.status }}
-      </span>
+      <div class="header-actions">
+        <span class="status-badge">
+          {{ getStatusLabel(claim.status) }}
+        </span>
+
+        <button
+          type="button"
+          class="open-status-button"
+          (click)="openStatusDrawer()">
+          <span>✎</span>
+          Update Status
+        </button>
+      </div>
     </div>
 
-    <!-- Financial Summary -->
+    <!-- SUCCESS MESSAGE -->
+    @if (successMessage && !isStatusDrawerOpen) {
+      <div class="feedback-message success">
+        <strong>Success</strong>
+        <p>{{ successMessage }}</p>
+      </div>
+    }
+
+    <!-- FINANCIAL SUMMARY -->
     <div class="summary-grid">
 
       <div class="summary-card">
@@ -69,118 +87,494 @@
 
     </div>
 
-    <!-- Details Sections -->
-    <div class="details-grid">
+    <!-- TAB NAVIGATION -->
+    <div class="claim-tabs">
 
-      <!-- Claim Information -->
-      <section class="detail-card">
-        <h2>Claim Information</h2>
+      <button
+        type="button"
+        class="claim-tab"
+        [class.active]="activeTab === 'overview'"
+        (click)="setActiveTab('overview')">
+        <span class="tab-icon">▦</span>
+        Overview
+      </button>
 
-        <div class="detail-row">
-          <span>Claim Number</span>
-          <strong>{{ claim.claimNumber }}</strong>
-        </div>
+      <button
+        type="button"
+        class="claim-tab"
+        [class.active]="activeTab === 'activity'"
+        (click)="setActiveTab('activity')">
+        <span class="tab-icon">◷</span>
+        Activity
+        <span class="tab-count">{{ sortedEvents.length }}</span>
+      </button>
 
-        <div class="detail-row">
-          <span>Claim Type</span>
-          <strong>{{ claim.claimType }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Incident Date</span>
-          <strong>{{ claim.incidentDate | date:'dd MMM yyyy' }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Reported Date</span>
-          <strong>{{ claim.reportedDate | date:'dd MMM yyyy' }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Incident Location</span>
-          <strong>{{ claim.incidentLocation }}</strong>
-        </div>
-
-        <div class="detail-row description">
-          <span>Description</span>
-          <p>{{ claim.incidentDescription }}</p>
-        </div>
-      </section>
-
-      <!-- Claimant Information -->
-      <section class="detail-card">
-        <h2>Claimant Information</h2>
-
-        <div class="detail-row">
-          <span>Full Name</span>
-          <strong>{{ claim.claimant.fullName }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Email</span>
-          <strong>{{ claim.claimant.email }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Phone Number</span>
-          <strong>
-            {{ claim.claimant.phoneNumber || 'Not available' }}
-          </strong>
-        </div>
-      </section>
-
-      <!-- Policy Information -->
-      <section class="detail-card">
-        <h2>Policy Information</h2>
-
-        <div class="detail-row">
-          <span>Policy Number</span>
-          <strong>{{ claim.policy.policyNumber }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Coverage Type</span>
-          <strong>{{ claim.policy.coverageType }}</strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Coverage Limit</span>
-          <strong>
-            {{ claim.currencyCode }}
-            {{ claim.policy.coverageLimit | number:'1.2-2' }}
-          </strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Deductible</span>
-          <strong>
-            {{ claim.currencyCode }}
-            {{ claim.policy.deductible | number:'1.2-2' }}
-          </strong>
-        </div>
-      </section>
-
-      <!-- Assignment Information -->
-      <section class="detail-card">
-        <h2>Assignment Information</h2>
-
-        <div class="detail-row">
-          <span>Adjuster</span>
-          <strong>
-            {{ claim.adjuster?.fullName || 'Not assigned' }}
-          </strong>
-        </div>
-
-        <div class="detail-row">
-          <span>Repairer</span>
-          <strong>
-            {{ claim.repairer?.name || 'Not assigned' }}
-          </strong>
-        </div>
-
-      </section>
+      <button
+        type="button"
+        class="claim-tab"
+        [class.active]="activeTab === 'documents'"
+        (click)="setActiveTab('documents')">
+        <span class="tab-icon">▤</span>
+        Documents
+        <span class="tab-count">
+          {{ claim.documents?.length ?? 0 }}
+        </span>
+      </button>
 
     </div>
+
+    <!-- =================================
+         OVERVIEW TAB
+    ================================== -->
+
+    @if (activeTab === 'overview') {
+
+      <div class="tab-content">
+
+        <div class="details-grid">
+
+          <!-- CLAIM INFORMATION -->
+          <section class="detail-card">
+            <h2>Claim Information</h2>
+
+            <div class="detail-row">
+              <span>Claim Number</span>
+              <strong>{{ claim.claimNumber }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Claim Type</span>
+              <strong>{{ claim.claimType }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Incident Date</span>
+              <strong>
+                {{ claim.incidentDate | date:'dd MMM yyyy' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Reported Date</span>
+              <strong>
+                {{ claim.reportedDate | date:'dd MMM yyyy' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Incident Location</span>
+              <strong>
+                {{ claim.incidentLocation || 'Not available' }}
+              </strong>
+            </div>
+
+            <div class="detail-row description">
+              <span>Description</span>
+              <p>{{ claim.incidentDescription }}</p>
+            </div>
+          </section>
+
+          <!-- CLAIMANT INFORMATION -->
+          <section class="detail-card">
+            <h2>Claimant Information</h2>
+
+            <div class="detail-row">
+              <span>Full Name</span>
+              <strong>{{ claim.claimant.fullName }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Email</span>
+              <strong>{{ claim.claimant.email }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Phone Number</span>
+              <strong>
+                {{ claim.claimant.phoneNumber || 'Not available' }}
+              </strong>
+            </div>
+          </section>
+
+          <!-- POLICY INFORMATION -->
+          <section class="detail-card">
+            <h2>Policy Information</h2>
+
+            <div class="detail-row">
+              <span>Policy Number</span>
+              <strong>{{ claim.policy.policyNumber }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Coverage Type</span>
+              <strong>{{ claim.policy.coverageType }}</strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Coverage Limit</span>
+              <strong>
+                {{ claim.currencyCode }}
+                {{ claim.policy.coverageLimit | number:'1.2-2' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Deductible</span>
+              <strong>
+                {{ claim.currencyCode }}
+                {{ claim.policy.deductible | number:'1.2-2' }}
+              </strong>
+            </div>
+          </section>
+
+          <!-- ASSIGNMENT INFORMATION -->
+          <section class="detail-card">
+            <h2>Assignment Information</h2>
+
+            <div class="detail-row">
+              <span>Adjuster</span>
+              <strong>
+                {{ claim.adjuster?.fullName || 'Not assigned' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Employee ID</span>
+              <strong>
+                {{ claim.adjuster?.employeeId || 'Not available' }}
+              </strong>
+            </div>
+
+            <div class="detail-row">
+              <span>Repairer</span>
+              <strong>
+                {{ claim.repairer?.name || 'Not assigned' }}
+              </strong>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    }
+
+    <!-- =================================
+         ACTIVITY TAB
+    ================================== -->
+
+    @if (activeTab === 'activity') {
+
+      <div class="tab-content">
+
+        <section class="timeline-card">
+
+          <div class="timeline-header">
+            <div>
+              <h2>Claim Activity Timeline</h2>
+              <p>
+                Track important activities and changes made to this claim.
+              </p>
+            </div>
+
+            <span class="event-count">
+              {{ sortedEvents.length }} Events
+            </span>
+          </div>
+
+          @if (sortedEvents.length > 0) {
+
+            <div class="timeline">
+
+              @for (event of sortedEvents; track event.id) {
+
+                <div class="timeline-item">
+
+                  <div class="timeline-marker">
+                    <span></span>
+                  </div>
+
+                  <div class="timeline-content">
+
+                    <div class="timeline-event-header">
+                      <strong>
+                        {{ getEventLabel(event.eventType) }}
+                      </strong>
+
+                      <time>
+                        {{ event.createdAtUtc | date:'dd MMM yyyy, hh:mm a' }}
+                      </time>
+                    </div>
+
+                    <p>{{ event.description }}</p>
+
+                    @if (event.previousStatus || event.newStatus) {
+
+                      <div class="status-transition">
+
+                        @if (event.previousStatus) {
+                          <span>
+                            {{ getStatusLabel(event.previousStatus) }}
+                          </span>
+                        }
+
+                        @if (event.previousStatus && event.newStatus) {
+                          <span>→</span>
+                        }
+
+                        @if (event.newStatus) {
+                          <strong>
+                            {{ getStatusLabel(event.newStatus) }}
+                          </strong>
+                        }
+
+                      </div>
+
+                    }
+
+                    @if (event.adjuster) {
+                      <small>
+                        Updated by {{ event.adjuster.fullName }}
+                      </small>
+                    }
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="timeline-empty">
+              <div class="empty-icon">◷</div>
+
+              <h3>No activity recorded yet</h3>
+
+              <p>
+                Claim activities will appear here as the claim progresses.
+              </p>
+            </div>
+
+          }
+
+        </section>
+
+      </div>
+    }
+
+    <!-- =================================
+         DOCUMENTS TAB
+    ================================== -->
+
+    @if (activeTab === 'documents') {
+
+      <div class="tab-content">
+
+        <section class="documents-card">
+
+          <div class="documents-header">
+            <div>
+              <h2>Claim Documents</h2>
+              <p>
+                View documents associated with this insurance claim.
+              </p>
+            </div>
+
+            <span class="event-count">
+              {{ claim.documents?.length ?? 0 }} Documents
+            </span>
+          </div>
+
+          @if (claim.documents && claim.documents.length > 0) {
+
+            <div class="documents-table-wrapper">
+
+              <table class="documents-table">
+
+                <thead>
+                  <tr>
+                    <th>Document Name</th>
+                    <th>Document Type</th>
+                    <th>Content Type</th>
+                    <th>File Size</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  @for (document of claim.documents; track document.id) {
+
+                    <tr>
+                      <td class="document-name">
+                        <span class="document-icon">▤</span>
+                        {{ document.fileName }}
+                      </td>
+
+                      <td>{{ document.documentType }}</td>
+
+                      <td>{{ document.contentType }}</td>
+
+                      <td>
+                        {{ document.fileSize / 1024 | number:'1.0-0' }} KB
+                      </td>
+                    </tr>
+
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          } @else {
+
+            <div class="documents-empty">
+              <div class="empty-icon">▤</div>
+
+              <h3>No documents uploaded</h3>
+
+              <p>
+                Documents associated with this claim will appear here.
+              </p>
+            </div>
+
+          }
+
+        </section>
+
+      </div>
+    }
+
+    <!-- =================================
+         STATUS UPDATE DRAWER
+    ================================== -->
+
+    @if (isStatusDrawerOpen) {
+
+      <div
+        class="drawer-backdrop"
+        (click)="closeStatusDrawer()">
+
+        <aside
+          class="status-drawer"
+          (click)="$event.stopPropagation()">
+
+          <!-- DRAWER HEADER -->
+          <div class="drawer-header">
+            <div>
+              <h2>Update Claim Status</h2>
+              <p>Change the status of {{ claim.claimNumber }}</p>
+            </div>
+
+            <button
+              type="button"
+              class="drawer-close"
+              aria-label="Close drawer"
+              [disabled]="isUpdatingStatus"
+              (click)="closeStatusDrawer()">
+              ×
+            </button>
+          </div>
+
+          <!-- DRAWER BODY -->
+          <div class="drawer-body">
+
+            <div class="drawer-current-status">
+              <label>Current Status</label>
+
+              <span class="status-badge">
+                {{ getStatusLabel(claim.status) }}
+              </span>
+            </div>
+
+            @if (errorMessage) {
+              <div class="feedback-message error">
+                <strong>Unable to update status</strong>
+                <p>{{ errorMessage }}</p>
+              </div>
+            }
+
+            <div class="form-group">
+              <label for="drawerNewStatus">
+                New Claim Status
+              </label>
+
+              <select
+                id="drawerNewStatus"
+                name="drawerNewStatus"
+                [(ngModel)]="selectedStatus">
+
+                <option value="" disabled>
+                  Select a new status
+                </option>
+
+                @for (status of availableStatuses; track status) {
+                  <option [value]="status">
+                    {{ getStatusLabel(status) }}
+                  </option>
+                }
+
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="drawerStatusComments">
+                Comments
+              </label>
+
+              <textarea
+                id="drawerStatusComments"
+                name="drawerStatusComments"
+                [(ngModel)]="statusComments"
+                rows="5"
+                placeholder="Enter the reason for this status change...">
+              </textarea>
+
+              <small>
+                Add a note explaining why the claim status is being changed.
+              </small>
+            </div>
+
+            @if (availableStatuses.length === 0) {
+              <div class="no-transitions">
+                No further status transitions are available for this claim.
+              </div>
+            }
+
+          </div>
+
+          <!-- DRAWER FOOTER -->
+          <div class="drawer-footer">
+
+            <button
+              type="button"
+              class="cancel-button"
+              [disabled]="isUpdatingStatus"
+              (click)="closeStatusDrawer()">
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              class="update-status-button"
+              [disabled]="!selectedStatus || isUpdatingStatus || availableStatuses.length === 0"
+              (click)="updateStatus()">
+
+              {{ isUpdatingStatus ? 'Updating...' : 'Update Status' }}
+
+            </button>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    }
+
   }
 
 </div>
