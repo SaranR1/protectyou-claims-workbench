@@ -1,0 +1,11 @@
+@ClaimsWorkBench.API_HostAddress = http://localhost:5166
+
+GET {{ClaimsWorkBench.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{ClaimsWorkBench.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

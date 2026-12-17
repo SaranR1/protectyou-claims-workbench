@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ClaimsWorkBench.API/ClaimsWorkBench.API.csproj" />
+  <Project Path="ClaimsWorkBench.App/ClaimsWorkBench.App.csproj" />
+  <Project Path="ClaimsWorkBench.Domain/ClaimsWorkBench.Domain.csproj" />
+  <Project Path="ClaimsWorkBench.Infrastructure/ClaimsWorkBench.Infrastructure.csproj" />
+</Solution>
