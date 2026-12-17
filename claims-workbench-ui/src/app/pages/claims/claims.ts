@@ -2,7 +2,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
+import { ChangeDetectorRef } from '@angular/core';
 import { ClaimsApiService } from '../../core/services/claims-api';
 import { Claim } from '../../core/models/claim.model';
 
@@ -16,6 +16,7 @@ import { Claim } from '../../core/models/claim.model';
 export class Claims implements OnInit {
 
   private readonly claimsApi = inject(ClaimsApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   claims: Claim[] = [];
   searchTerm = '';
@@ -34,16 +35,18 @@ loadClaims(): void {
   this.errorMessage = '';
 
   this.claimsApi.getClaims().subscribe({
-    next: (data) => {
-      this.claims = [...data];
-      this.isLoading = false;
-    },
-    error: (error) => {
-      console.error('Claims API error:', error);
-      this.errorMessage = 'Unable to load claims.';
-      this.isLoading = false;
-    }
-  });
+  next: (data) => {
+    this.claims = [...data];
+    this.isLoading = false;
+    this.cdr.detectChanges();
+  },
+  error: (error) => {
+    console.error('Claims API error:', error);
+    this.isLoading = false;
+    this.errorMessage = 'Unable to load claims.';
+    this.cdr.detectChanges();
+  }
+});
 }
 
   get filteredClaims(): Claim[] {

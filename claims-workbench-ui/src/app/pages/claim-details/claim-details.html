@@ -1,0 +1,186 @@
+
+<div class="claim-details-page">
+
+  @if (isLoading) {
+    <div class="state-message">
+      Loading claim details...
+    </div>
+  }
+
+  @else if (errorMessage) {
+    <div class="state-message error">
+      {{ errorMessage }}
+    </div>
+
+    <a routerLink="/claims" class="back-link">
+      ← Back to Claims
+    </a>
+  }
+
+  @else if (claim) {
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <a routerLink="/claims" class="back-link">
+          ← Back to Claims
+        </a>
+
+        <h1>{{ claim.claimNumber }}</h1>
+        <p>Claim details and assessment overview</p>
+      </div>
+
+      <span class="status-badge">
+        {{ claim.status }}
+      </span>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <span>Claim Type</span>
+        <strong>{{ claim.claimType }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Estimated Reserve</span>
+        <strong>
+          {{ claim.currencyCode }}
+          {{ claim.estimatedReserve | number:'1.2-2' }}
+        </strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Amount Paid</span>
+        <strong>
+          {{ claim.currencyCode }}
+          {{ claim.amountPaid | number:'1.2-2' }}
+        </strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Outstanding Liability</span>
+        <strong>
+          {{ claim.currencyCode }}
+          {{ claim.outstandingLiability | number:'1.2-2' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <!-- Details Sections -->
+    <div class="details-grid">
+
+      <!-- Claim Information -->
+      <section class="detail-card">
+        <h2>Claim Information</h2>
+
+        <div class="detail-row">
+          <span>Claim Number</span>
+          <strong>{{ claim.claimNumber }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Claim Type</span>
+          <strong>{{ claim.claimType }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Incident Date</span>
+          <strong>{{ claim.incidentDate | date:'dd MMM yyyy' }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Reported Date</span>
+          <strong>{{ claim.reportedDate | date:'dd MMM yyyy' }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Incident Location</span>
+          <strong>{{ claim.incidentLocation }}</strong>
+        </div>
+
+        <div class="detail-row description">
+          <span>Description</span>
+          <p>{{ claim.incidentDescription }}</p>
+        </div>
+      </section>
+
+      <!-- Claimant Information -->
+      <section class="detail-card">
+        <h2>Claimant Information</h2>
+
+        <div class="detail-row">
+          <span>Full Name</span>
+          <strong>{{ claim.claimant.fullName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Email</span>
+          <strong>{{ claim.claimant.email }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Phone Number</span>
+          <strong>
+            {{ claim.claimant.phoneNumber || 'Not available' }}
+          </strong>
+        </div>
+      </section>
+
+      <!-- Policy Information -->
+      <section class="detail-card">
+        <h2>Policy Information</h2>
+
+        <div class="detail-row">
+          <span>Policy Number</span>
+          <strong>{{ claim.policy.policyNumber }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Coverage Type</span>
+          <strong>{{ claim.policy.coverageType }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Coverage Limit</span>
+          <strong>
+            {{ claim.currencyCode }}
+            {{ claim.policy.coverageLimit | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Deductible</span>
+          <strong>
+            {{ claim.currencyCode }}
+            {{ claim.policy.deductible | number:'1.2-2' }}
+          </strong>
+        </div>
+      </section>
+
+      <!-- Assignment Information -->
+      <section class="detail-card">
+        <h2>Assignment Information</h2>
+
+        <div class="detail-row">
+          <span>Adjuster</span>
+          <strong>
+            {{ claim.adjuster?.fullName || 'Not assigned' }}
+          </strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Repairer</span>
+          <strong>
+            {{ claim.repairer?.name || 'Not assigned' }}
+          </strong>
+        </div>
+
+      </section>
+
+    </div>
+  }
+
+</div>

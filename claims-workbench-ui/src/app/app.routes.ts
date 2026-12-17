@@ -1,7 +1,6 @@
 
 import { Routes } from '@angular/router';
 import { MainLayout } from './layout/main-layout/main-layout';
-
 export const routes: Routes = [
   {
     path: '',
@@ -23,6 +22,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/claims/claims')
             .then(m => m.Claims)
+      },
+      {
+        path: 'claims/:id',
+        loadComponent: () =>
+          import('./pages/claim-details/claim-details')
+            .then(m => m.ClaimDetails)
       }
     ]
   },

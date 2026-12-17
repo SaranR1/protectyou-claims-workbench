@@ -1,5 +1,10 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectorRef
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ClaimsApiService } from '../../core/services/claims-api';
@@ -15,6 +20,7 @@ import { Claim } from '../../core/models/claim.model';
 export class Dashboard implements OnInit {
 
   private readonly claimsApi = inject(ClaimsApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   claims: Claim[] = [];
 
@@ -54,23 +60,27 @@ export class Dashboard implements OnInit {
     this.loadClaims();
   }
 
-  loadClaims(): void {
-    this.isLoading = true;
-    this.errorMessage = '';
+loadClaims(): void {
+  this.isLoading = true;
+  this.errorMessage = '';
 
-    this.claimsApi.getClaims().subscribe({
-      next: (data) => {
-        this.claims = data;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Failed to load claims:', error);
-        this.errorMessage =
-          'Unable to load claims. Please check the API connection.';
-        this.isLoading = false;
-      }
-    });
-  }
+  this.claimsApi.getClaims().subscribe({
+    next: (data) => {
+      this.claims = [...data];
+      this.isLoading = false;
+
+      this.cdr.detectChanges();
+    },
+    error: (error) => {
+      console.error('Claims API error:', error);
+
+      this.isLoading = false;
+      this.errorMessage = 'Unable to load claims.';
+
+      this.cdr.detectChanges();
+    }
+  });
+}
 
   getStatusLabel(status: string): string {
     const labels: Record<string, string> = {
