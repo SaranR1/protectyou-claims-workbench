@@ -151,154 +151,185 @@ git clone https://github.com/SaranR1/protectyou-claims-workbench.git
 cd protectyou-claims-workbench
 ```
 
-6.2 Configure the Database
+### 6.2 Configure the Database
 
 The backend uses SQL Server.
 
 Update the connection string in:
 
-ClaimsWorkBench.API/appsettings.json
+`ClaimsWorkBench.API/appsettings.json`
 
+```json
 {
   "ConnectionStrings": {
     "DefaultConnection": "Server=localhost;Database=ClaimsWorkbenchDb;Trusted_Connection=True;TrustServerCertificate=True;"
   }
 }
+```
 
 Adjust the server name and authentication settings according to your local SQL Server installation.
 
-6.3 Apply Database Migrations
+### 6.3 Apply Database Migrations
 
 From the repository root, run:
 
+```bash
 dotnet tool install --global dotnet-ef
+```
 
 If the Entity Framework CLI is already installed, this step can be skipped.
 
 Apply the existing migrations:
 
+```bash
 dotnet ef database update --project ClaimsWorkBench.Infrastructure --startup-project ClaimsWorkBench.API
+```
 
 The application also seeds sample claims when running in the Development environment and the claims table is empty.
 
-6.4 Run the Backend
+### 6.4 Run the Backend
 
-Open ClaimsWorkBench.API.slnx in Visual Studio.
+Open `ClaimsWorkBench.API.slnx` in Visual Studio.
 
-Set ClaimsWorkBench.API as the startup project and run using the IIS Express profile.
+Set `ClaimsWorkBench.API` as the startup project and run using the **IIS Express** profile.
 
 The current Angular environment configuration expects the API at:
 
+```text
 https://localhost:44382/api
+```
 
 Swagger UI is available at:
 
+```text
 https://localhost:44382/swagger
+```
 
 If you run the API using a different launch profile or port, update the Angular API URL in:
 
-claims-workbench-ui/src/environments/environment.ts
+`claims-workbench-ui/src/environments/environment.ts`
 
-6.5 Run the Frontend
+### 6.5 Run the Frontend
 
 Open a terminal and navigate to the Angular application:
 
+```bash
 cd claims-workbench-ui
+```
 
 Install dependencies:
 
+```bash
 npm install
+```
 
 Start the development server:
 
+```bash
 npm start
+```
 
 The Angular application is available at:
 
+```text
 http://localhost:4200
+```
 
 Ensure the backend is running before using the application.
 
-7. API Endpoints
+## 7. API Endpoints
 
 The backend exposes the following claims APIs.
 
-Method
-
-Endpoint
-
-Description
-
-GET
-
-/api/Claims
-
-Retrieve claims
-
-GET
-
-/api/Claims/{id}
-
-Retrieve claim details
-
-PATCH
-
-/api/Claims/{id}/status
-
-Update claim status
-
-POST
-
-/api/Claims/{id}/documents
-
-Upload a claim document
-
-GET
-
-/api/Claims/{id}/documents/{documentId}
-
-Download a claim document
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/Claims` | Retrieve claims |
+| GET | `/api/Claims/{id}` | Retrieve claim details |
+| PATCH | `/api/Claims/{id}/status` | Update claim status |
+| POST | `/api/Claims/{id}/documents` | Upload a claim document |
+| GET | `/api/Claims/{id}/documents/{documentId}` | Download a claim document |
 
 All endpoints are exposed through the Claims controller.
 
-8. Key Design Decisions
+## 8. Key Design Decisions
 
-Layered Architecture
+### Layered Architecture
 
 The solution separates domain entities, application workflows, infrastructure implementations, and API responsibilities.
 
 This separation improves maintainability and makes individual components easier to test and evolve.
 
-Entity Framework Core
+### Entity Framework Core
 
 Entity Framework Core with SQL Server was selected for relational persistence.
 
 The domain relationships and database constraints are configured through entity configurations, while migrations provide a repeatable approach to database schema management.
 
-DTO-Based API Contracts
+### DTO-Based API Contracts
 
 The API uses request and response DTOs rather than exposing persistence entities directly.
 
 This keeps the frontend contract independent of the internal database model and allows the API response structure to evolve separately.
 
-Claim Status Validation
+### Claim Status Validation
 
 Claim status transitions are validated through a dedicated validator.
 
 This prevents arbitrary status changes and keeps the claim lifecycle rules in one place.
 
-Claim Activity History
+### Claim Activity History
 
 Status changes and document uploads create claim events. This provides a basic audit trail of important claim operations.
 
-Local Document Storage
+### Local Document Storage
 
 Document binaries are stored in the local application storage, while document metadata is maintained in SQL Server.
 
 This keeps file content separate from relational data and allows the storage implementation to be replaced with cloud or object storage in the future.
 
-Angular Frontend
+### Angular Frontend
 
 Angular was selected to build a structured, component-based interface.
 
 Its routing, dependency injection, HTTP client, and RxJS capabilities support a maintainable frontend for claims workflows.
+
+## 9. Error Handling and Operational Considerations
+
+The current implementation includes:
+
+- Validation of claim status transitions.
+- Not-found responses for missing claims and documents.
+- Bad-request responses for invalid status updates and document uploads.
+- File extension and size validation.
+- Database persistence through Entity Framework Core.
+- Cleanup of locally stored files when document persistence fails.
+
+The current implementation is a local assessment solution. Additional work is required before production deployment, particularly around security, resilience, and operational monitoring.
+
+## 10. Known Gaps and Future Improvements
+
+The following are areas that could be addressed in a subsequent iteration:
+
+1. **Authentication and Authorization:** Introduce authentication and role-based access control for adjusters, administrators, and other users.
+2. **Repairer Communication:** Integrate a communication workflow for sending updates and requests to partner repairers.
+3. **Document Security:** Add file-content validation, malware scanning, and configurable storage policies.
+4. **Cloud Storage:** Replace local file storage with Azure Blob Storage or an equivalent object storage solution.
+5. **Concurrency Handling:** Introduce optimistic concurrency controls to protect against simultaneous claim updates.
+6. **Scalability:** Add pagination, filtering, sorting, and search for larger claims caseloads.
+7. **Testing:** Expand automated unit, integration, and frontend tests for critical workflows.
+8. **Observability:** Introduce structured logging, correlation IDs, and application health monitoring.
+9. **Resilience:** Improve handling of transient database failures, storage failures, and partial operations.
+10. **Deployment:** Add containerization and deployment configuration when moving beyond local execution.
+
+## 11. Sample Data
+
+The application seeds sample data in the Development environment when the claims table is empty.
+
+The initial data includes:
+
+| Claim Number | Claim Type | Status | Estimated Reserve | Amount Paid | Outstanding Liability |
+|---|---|---|---:|---:|---:|
+| CLM-2026-0001 | Motor | Under Review | ₹2,50,000 | ₹50,000 | ₹2,00,000 |
+| CLM-2026-0002 | Property | Pending Documents | ₹4,00,000 | ₹0 | ₹4,00,000 |
+
+The sample records are intended for local demonstration and testing.
