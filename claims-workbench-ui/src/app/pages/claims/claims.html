@@ -69,7 +69,9 @@
 
         <tbody>
           @for (claim of filteredClaims; track claim.id) {
-            <tr>
+            <tr
+              [routerLink]="['/claims', claim.id]"
+              class="clickable-row">
               <td class="claim-number">{{ claim.claimNumber }}</td>
               <td>
                 <strong>{{ claim.claimant.fullName }}</strong>

@@ -5,11 +5,12 @@ import { FormsModule } from '@angular/forms';
 import { ChangeDetectorRef } from '@angular/core';
 import { ClaimsApiService } from '../../core/services/claims-api';
 import { Claim } from '../../core/models/claim.model';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-claims',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule,RouterLink],
   templateUrl: './claims.html',
   styleUrl: './claims.scss'
 })

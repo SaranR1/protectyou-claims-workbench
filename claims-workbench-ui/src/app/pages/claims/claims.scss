@@ -142,3 +142,12 @@ table {
     flex-direction: column;
   }
 }
+
+.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #f0f7fc;
+  }
+}
