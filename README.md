@@ -151,7 +151,7 @@ git clone https://github.com/SaranR1/protectyou-claims-workbench.git
 cd protectyou-claims-workbench
 ```
 
-### 6.2 Configure the Database
+6.2 Configure the Database
 
 The backend uses SQL Server.
 
